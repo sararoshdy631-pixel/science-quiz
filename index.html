@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digestive System Quiz - Sara Roshdy, Science Teacher</title>
+<style>
+:root{--ink:#251f21;--ink2:#585254;--line:#e3e0e1;--teal:#2f8f7a;--red:#d62839;--bg:#f7f4f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;background:#fff;min-height:100vh;padding:28px 22px 40px}
+h1{font-size:30px;margin:0 0 4px}h2{font-size:21px;margin:24px 0 8px}
+.by{color:var(--ink2);margin:0 0 16px}.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:18px 0}
+.tab{background:none;border:0;padding:10px 0;min-height:44px;font:inherit;color:var(--ink2);cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+input{width:100%;padding:12px;font:inherit;border:1px solid var(--line);border-radius:6px;margin:6px 0 12px}
+.btn{font:inherit;padding:12px 20px;min-height:44px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.btn.sec{background:#fff;color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{display:flex;gap:12px;text-align:left;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.opt b{color:var(--ink2)}.opt.right{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.opt.wrong{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.opt.dim{opacity:.55}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+.note{background:var(--bg);border-radius:6px;padding:12px 14px;margin:12px 0}
+.score{font-size:52px;font-weight:700;color:var(--teal);margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row small{display:block;color:var(--ink2)}footer{margin-top:32px;color:var(--ink2);font-size:14px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+</style></head><body><main>
+<h1>Digestive System Quiz</h1>
+<p class="by">By Sara Roshdy - Science Teacher</p>
+<p>Practice quiz for primary and prep science. Scores are saved per student in this browser.</p>
+<div class="tabs" role="tablist"><button class="tab" id="t1" role="tab" type="button">Practice</button><button class="tab" id="t2" role="tab" type="button">Class progress</button></div>
+<div id="view"></div>
+<footer>Sara Roshdy - Science Teacher. Scores are stored in this browser on this device only.</footer>
+</main>
+<script>
+  const QUESTIONS=[{"id": 1, "text": "Where does digestion begin?", "options": ["Stomach", "Mouth", "Small intestine"], "answer": 1, "why": "Teeth chew the food and saliva starts to break it down in the mouth."}, {"id": 2, "text": "What is the tube that carries food from the mouth to the stomach?", "options": ["Esophagus", "Windpipe", "Large intestine"], "answer": 0, "why": "The esophagus squeezes food down to the stomach with wave-like muscle movements."}, {"id": 3, "text": "What does the stomach do with food?", "options": ["Stores it as water", "Mashes it with muscles and juices", "Absorbs all the nutrients"], "answer": 1, "why": "Stomach muscles churn the food with digestive juices until it becomes a thick liquid."}, {"id": 4, "text": "Where are most nutrients absorbed into the blood?", "options": ["Small intestine", "Mouth", "Esophagus"], "answer": 0, "why": "The small intestine is long and curly, so it has a big surface to absorb nutrients."}, {"id": 5, "text": "What does the large intestine mostly absorb?", "options": ["Vitamins only", "Sugar", "Water"], "answer": 2, "why": "The large intestine soaks up water from what is left. The rest leaves the body as waste."}, {"id": 6, "text": "What is the correct order of the digestive organs?", "options": ["Mouth, stomach, esophagus, small intestine, large intestine", "Mouth, esophagus, stomach, small intestine, large intestine", "Mouth, esophagus, small intestine, stomach, large intestine"], "answer": 1, "why": "Food travels: mouth, esophagus, stomach, small intestine, large intestine."}, {"id": 7, "text": "What is in saliva that helps break down food?", "options": ["Enzymes", "Bones", "Blood"], "answer": 0, "why": "Saliva contains enzymes that start breaking down starch in food."}, {"id": 8, "text": "Which habit helps your digestive system stay healthy?", "options": ["Skipping water", "Eating fibre-rich foods and drinking water", "Swallowing food without chewing"], "answer": 1, "why": "Fibre and water keep food moving smoothly. Chewing well makes digestion easier."}, {"id": 9, "text": "Why do we chew our food?", "options": ["To make it into smaller pieces", "To make it colder", "To make it heavier"], "answer": 0, "why": "Smaller pieces are easier to swallow and to digest."}, {"id": 10, "text": "What happens to the food your body cannot use?", "options": ["It turns into bones", "It leaves the body as waste", "It goes back to the mouth"], "answer": 1, "why": "Waste moves through the large intestine and leaves the body."}];
+const KEY="ds-quiz-attempts.v1";
+let store;try{localStorage.setItem("_t","1");localStorage.removeItem("_t");store=localStorage}catch(e){store=null}
+let mem=[];
+function load(){try{return store?JSON.parse(store.getItem(KEY)||"[]"):mem}catch(e){return []}}
+function save(a){if(store)store.setItem(KEY,JSON.stringify(a));else mem=a}
+const $=s=>document.querySelector(s),view=$("#view");
+let tab="practice",S={name:"",started:false,i:0,picked:null,score:0,missed:[],done:false,confirm:false};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function level(p){return p>=.9?"Star scientist":p>=.7?"Great work":p>=.5?"Getting there":"Needs more practice"}
+function render(){
+ $("#t1").setAttribute("aria-selected",tab=="practice");$("#t2").setAttribute("aria-selected",tab=="progress");
+ view.innerHTML=tab=="practice"?practice():progress();bind()}
+function practice(){
+ const n=QUESTIONS.length;
+  if(!S.started)return `<h2>Start a round</h2><p>${n} multiple-choice questions on how food travels through the body.</p><label for="nm">Student name</label><input id="nm" value="${esc(S.name)}" autocomplete="off"><div class="acts"><button class="btn" id="go" type="button" ${S.name.trim()?"":"disabled"}>Start quiz</button></div>`+(store?"":'<div class="note">This browser blocks storage, so scores will not be kept after you close the page.</div>');
+ if(S.done)return `<h2>Round finished</h2><div class="score">${S.score} / ${n}</div><p>${level(S.score/n)}, ${esc(S.name.trim())}.</p>`+(S.missed.length?`<div class="note"><b>Review these</b><ul>${S.missed.map(id=>"<li>"+esc(QUESTIONS.find(q=>q.id==id).text)+"</li>").join("")}</ul></div>`:"")+`<div class="acts"><button class="btn" id="again" type="button">New round</button></div>`;
+ const q=QUESTIONS[S.i];
+ return `<p class="by">Question ${S.i+1} of ${n}</p><div class="bar"><i style="width:${S.i/n*100}%"></i></div><h2>${esc(q.text)}</h2><div class="opts">${q.options.map((o,k)=>{const c=S.picked===null?"":k==q.answer?"right":k==S.picked?"wrong":"dim";return `<button type="button" class="opt ${c}" data-k="${k}" ${S.picked!==null?"disabled":""}><b>${"ABC"[k]}</b><span>${esc(o)}</span></button>`}).join("")}</div>`+(S.picked!==null?`<div class="note"><b>${S.picked==q.answer?"Correct":"Not quite"}.</b> ${esc(q.why)}</div><div class="acts"><button class="btn" id="next" type="button">${S.i+1<n?"Next question":"See my score"}</button></div>`:"")+`<p class="by">Score so far: ${S.score}</p>`}
+function progress(){
+ const a=load();if(!a.length)return "<h2>Class progress</h2><p>No rounds saved yet. Finish a quiz round and it appears here.</p>";
+ const by={};a.forEach(x=>(by[x.student]=by[x.student]||[]).push(x));
+ const avg=Math.round(a.reduce((s,x)=>s+x.score/x.total,0)/a.length*100);
+ const miss={};a.forEach(x=>x.missed.forEach(id=>miss[id]=(miss[id]||0)+1));
+ const hard=Object.entries(miss).sort((x,y)=>y[1]-x[1]).slice(0,3);
+ const st=Object.keys(by).sort().map(nm=>{const l=by[nm],b=Math.max(...l.map(x=>x.score)),last=l[l.length-1],p=Math.round(l.reduce((s,x)=>s+x.score/x.total,0)/l.length*100);return `<div class="row"><div><b>${esc(nm)}</b><small>${l.length} round${l.length==1?"":"s"}, best ${b}/${last.total}, last ${last.score}/${last.total}</small></div><b style="color:var(--teal)">${p}% avg</b></div>`}).join("");
+ return `<h2>Class summary</h2><div class="row"><span>Rounds played</span><b>${a.length}</b></div><div class="row"><span>Students</span><b>${Object.keys(by).length}</b></div><div class="row"><span>Class average</span><b>${avg}%</b></div><h2>Students</h2>${st}`+(hard.length?`<h2>Questions to reteach</h2>${hard.map(([id,c])=>`<div class="row"><div>${esc(QUESTIONS.find(q=>q.id==id).text)}<small>Missed ${c} time${c==1?"":"s"}</small></div></div>`).join("")}`:"")+`<h2>Reset</h2><div class="acts">`+(S.confirm?`<button class="btn" id="yes" type="button">Yes, clear everything</button><button class="btn sec" id="no" type="button">Keep it</button>`:`<button class="btn sec" id="clr" type="button">Clear all progress</button>`)+`</div>`}
+function bind(){
+ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ const nm=$("#nm");if(nm){nm.oninput=()=>{S.name=nm.value;$("#go").disabled=!S.name.trim()};nm.onkeydown=e=>{if(e.key=="Enter"&&S.name.trim()){S.started=true;render()}}}
+ on("go",()=>{S.started=true;render()});document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(S.picked!==null)return;const k=+b.dataset.k,q=QUESTIONS[S.i];S.picked=k;if(k==q.answer)S.score++;else S.missed.push(q.id);render()});
+ on("next",()=>{if(S.i+1<QUESTIONS.length){S.i++;S.picked=null}else{const a=load();a.push({student:S.name.trim(),score:S.score,total:QUESTIONS.length,date:new Date().toISOString().slice(0,10),missed:S.missed});save(a);S.done=true}render()});
+ on("again",()=>{S={name:S.name,started:false,i:0,picked:null,score:0,missed:[],done:false,confirm:false};render()});
+ on("clr",()=>{S.confirm=true;render()});on("no",()=>{S.confirm=false;render()});on("yes",()=>{save([]);S.confirm=false;render()});
+}
+$("#t1").onclick=()=>{tab="practice";render()};$("#t2").onclick=()=>{tab="progress";S.confirm=false;render()};
+render();
+</script></body></html>
